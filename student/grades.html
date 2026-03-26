@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои оценки - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-content h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        nav {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 1rem;
+            display: flex;
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .page-title {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .page-title h2 {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin: 0 0 0.5rem 0;
+        }
+        .grade-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .grade-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        .grade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .grade-title {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 600;
+        }
+        .grade-course {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        .grade-icon {
+            font-size: 2rem;
+            color: #667eea;
+        }
+        .grade-score {
+            font-size: 2.5rem;
+            color: #667eea;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        .grade-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 1rem;
+        }
+        .grade-status {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+        .status-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-good {
+            background: #cce5ff;
+            color: #004085;
+        }
+        .status-fair {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-poor {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .summary-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        .summary-card h3 {
+            color: #667eea;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        .summary-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .summary-label {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .summary-value {
+            font-size: 2rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .grades-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+        .modal-header h2 {
+            color: #667eea;
+            margin: 0;
+        }
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            border: none;
+            background: none;
+        }
+        .close:hover {
+            color: #333;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            background: #e0e0e0;
+            color: #333;
+        }
+        .btn:hover {
+            background: #d0d0d0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-chart-bar"></i> Мои оценки</h1>
+            <span id="userName" style="font-size: 1rem;"></span>
+        </div>
+    </header>
+
+    <nav>
+        <a href="dashboard.html">Главная</a>
+        <a href="courses.html">Курсы</a>
+        <a href="assignments.html">Задания</a>
+        <a href="grades.html" class="active">Оценки</a>
+        <a href="themes.html">Темы</a>
+        <a href="../index.html">Выход</a>
+    </nav>
+
+    <main>
+        <!-- Статистика -->
+        <div class="summary-card">
+            <h3><i class="fas fa-chart-line"></i> Статистика оценок</h3>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Средняя оценка</div>
+                    <div class="summary-value">85</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Всего оценок</div>
+                    <div class="summary-value">6</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Лучшая оценка</div>
+                    <div class="summary-value">95</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Худшая оценка</div>
+                    <div class="summary-value">72</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <h2><i class="fas fa-trophy"></i> Ваши оценки</h2>
+            <p>Нажмите на оценку для просмотра комментариев</p>
+        </div>
+
+        <div class="grades-grid" id="gradesGrid">
+            <!-- Оценки будут добавляться здесь -->
+        </div>
+    </main>
+
+    <!-- Модальное окно деталей оценки -->
+    <div id="gradeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Детали оценки</h2>
+                <button class="close" onclick="closeGradeModal()">&times;</button>
+            </div>
+            <div id="gradeDetails"></div>
+            <div style="margin-top: 1.5rem;">
+                <button class="btn" onclick="closeGradeModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gradesData = [];
+
+        // Инициализируем оценки при первом открытии
+        function initializeGrades() {
+            if (!localStorage.getItem('grades')) {
+                const defaultGrades = [
+                    {
+                        id: 'grade1',
+                        studentEmail: 'test@example.com',
+                        title: 'Тест 1: Основы программирования',
+                        course: 'Введение в программирование',
+                        score: 85,
+                        maxScore: 100,
+                        date: '2026-03-10',
+                        feedback: 'Хорошая работа! Проверьте вопросы 5 и 12 - в них были ошибки. Обратите внимание на материал по циклам и условиям.',
+                        instructor: 'Иван Петров',
+                        icon: 'fas fa-certificate'
+                    },
+                    {
+                        id: 'grade2',
+                        studentEmail: 'test@example.com',
+                        title: 'Лабораторная работа 1',
+                        course: 'Введение в программирование',
+                        score: 92,
+                        maxScore: 100,
+                        date: '2026-03-12',
+                        feedback: 'Отличное выполнение! Код хорошо структурирован и понятен. Используемые алгоритмы оптимальны.',
+                        instructor: 'Иван Петров',
+                        icon: 'fas fa-code'
+                    },
+                    {
+                        id: 'grade3',
+                        studentEmail: 'test@example.com',
+                        title: 'Тест 2: Функции и процедуры',
+                        course: 'Введение в программирование',
+                        score: 78,
+                        maxScore: 100,
+                        date: '2026-03-15',
+                        feedback: 'Необходимо повторить материал о замыканиях и области видимости. Рекомендую пересмотреть лекцию #7.',
+                        instructor: 'Иван Петров',
+                        icon: 'fas fa-pencil-alt'
+                    },
+                    {
+                        id: 'grade4',
+                        studentEmail: 'test@example.com',
+                        title: 'Домашнее задание: Функции',
+                        course: 'Введение в программирование',
+                        score: 88,
+                        maxScore: 100,
+                        date: '2026-03-18',
+                        feedback: 'Хорошо выполнено! Функции корректны.',
+                        instructor: 'Иван Петров',
+                        icon: 'fas fa-file-alt'
+                    },
+                    {
+                        id: 'grade5',
+                        studentEmail: 'test@example.com',
+                        title: 'Практическое задание',
+                        course: 'Введение в программирование',
+                        score: 95,
+                        maxScore: 100,
+                        date: '2026-03-20',
+                        feedback: 'Превосходная работа! Реализованы все требования, код читаемый.',
+                        instructor: 'Иван Петров',
+                        icon: 'fas fa-laptop'
+                    },
+                    {
+                        id: 'grade6',
+                        studentEmail: 'test@example.com',
+                        title: 'Квиз: Переменные и типы',
+                        course: 'Введение в программирование',
+                        score: 82,
+                        maxScore: 100,
+                        date: '2026-03-22',
+                        feedback: 'Хороший результат, но есть пробелы в понимании типов.',
+                        instructor: 'Иван Петров',
+                        icon: 'fas fa-puzzle-piece'
+                    }
+                ];
+                localStorage.setItem('grades', JSON.stringify(defaultGrades));
+            }
+        }
+
+        // Добавляем оценки для новых студентов
+        function syncGradesWithStudents() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) return;
+
+            let allGrades = JSON.parse(localStorage.getItem('grades') || '[]');
+            const hasGrades = allGrades.some(g => g.studentEmail === currentUser.email);
+            
+            if (!hasGrades) {
+                const titles = ['Тест 1: Основы', 'Лабораторная 1', 'Тест 2: Продвинутое', 'Домашнее задание', 'Практическое задание', 'Квиз'];
+                const courses = ['Введение в программирование', 'Веб-разработка', 'Базы данных'];
+                
+                titles.forEach((title, index) => {
+                    const score = Math.floor(Math.random() * 30) + 70;
+                    allGrades.push({
+                        id: `grade_${Date.now()}_${index}`,
+                        studentEmail: currentUser.email,
+                        title: title,
+                        course: courses[index % courses.length],
+                        score: score,
+                        maxScore: 100,
+                        date: new Date(Date.now() - (index * 86400000)).toISOString().split('T')[0],
+                        feedback: 'Хороший результат. Продолжайте работу.',
+                        instructor: 'Преподаватель LMS',
+                        icon: 'fas fa-certificate'
+                    });
+                });
+                localStorage.setItem('grades', JSON.stringify(allGrades));
+            }
+        }
+
+        function loadUserData() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                document.getElementById('userName').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+            }
+        }
+
+        function loadStudentGrades() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) return [];
+            const allGrades = JSON.parse(localStorage.getItem('grades') || '[]');
+            return allGrades.filter(g => g.studentEmail === currentUser.email);
+        }
+
+        function updateSummaryStatistics() {
+            gradesData = loadStudentGrades();
+            if (gradesData.length === 0) return;
+
+            const scores = gradesData.map(g => g.score);
+            const average = Math.round(scores.reduce((a, b) => a + b) / scores.length);
+            const best = Math.max(...scores);
+            const worst = Math.min(...scores);
+            
+            let summaryItems = document.querySelectorAll('.summary-item');
+            if (summaryItems.length >= 4) {
+                summaryItems[0].querySelector('.summary-value').textContent = average;
+                summaryItems[1].querySelector('.summary-value').textContent = gradesData.length;
+                summaryItems[2].querySelector('.summary-value').textContent = best;
+                summaryItems[3].querySelector('.summary-value').textContent = worst;
+            }
+        }
+
+        function renderGrades() {
+            const grid = document.getElementById('gradesGrid');
+            gradesData = loadStudentGrades();
+
+            if (gradesData.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #999; grid-column: 1/-1; padding: 2rem;">У вас еще нет оценок</p>';
+                return;
+            }
+
+            grid.innerHTML = '';
+            gradesData.forEach(grade => {
+                const percentage = (grade.score / grade.maxScore) * 100;
+                let statusClass = 'status-poor';
+                if (percentage >= 90) statusClass = 'status-excellent';
+                else if (percentage >= 80) statusClass = 'status-good';
+                else if (percentage >= 70) statusClass = 'status-fair';
+
+                const card = document.createElement('div');
+                card.className = 'grade-card';
+                card.onclick = () => showGradeDetails(grade.id);
+                card.innerHTML = `
+                    <div class="grade-header">
+                        <div>
+                            <div class="grade-title">${grade.title}</div>
+                            <div class="grade-course">${grade.course}</div>
+                        </div>
+                        <div class="grade-icon"><i class="${grade.icon}"></i></div>
+                    </div>
+                    <div class="grade-score">${grade.score}/${grade.maxScore}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percentage}%;"></div>
+                    </div>
+                    <div class="grade-meta">
+                        <span class="grade-status ${statusClass}">${percentage >= 90 ? 'Отлично' : percentage >= 80 ? 'Хорошо' : percentage >= 70 ? 'Удовлетворительно' : 'Плохо'}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            updateSummaryStatistics();
+        }
+
+        function showGradeDetails(gradeId) {
+            const grade = gradesData.find(g => g.id === gradeId);
+            if (!grade) return;
+            const percentage = (grade.score / grade.maxScore) * 100;
+            document.getElementById('gradeDetails').innerHTML = `
+                <h3><i class="${grade.icon}"></i> ${grade.title}</h3>
+                <p><strong>Курс:</strong> ${grade.course}</p>
+                <p><strong>Оценка:</strong> ${grade.score}/${grade.maxScore} (${Math.round(percentage)}%)</p>
+                <p><strong>Дата:</strong> ${grade.date}</p>
+                <p><strong>Преподаватель:</strong> ${grade.instructor}</p>
+                <h3>📝 Комментарий:</h3>
+                <p>${grade.feedback}</p>
+            `;
+            document.getElementById('gradeModal').style.display = 'block';
+        }
+
+        function closeGradeModal() {
+            document.getElementById('gradeModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('gradeModal');
+            if (event.target == modal) {
+                closeGradeModal();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeGrades();
+            syncGradesWithStudents();
+            loadUserData();
+            renderGrades();
+        });
+    </script>
+</body>
+</html>

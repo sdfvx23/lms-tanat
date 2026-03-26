@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель Администратора - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-content h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        .header-content a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: background 0.3s;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .header-content a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        nav {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 1rem;
+            display: flex;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        .stat-card i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 0.5rem 0;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+        }
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .section-title {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .section-title i {
+            font-size: 2rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #229954;
+        }
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-small {
+            padding: 0.3rem 0.7rem;
+            font-size: 0.75rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+        .modal-header h2 {
+            color: #667eea;
+            margin: 0;
+        }
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            border: none;
+            background: none;
+        }
+        .close:hover {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: serif;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .button-group button {
+            flex: 1;
+        }
+        .add-button {
+            display: block;
+            margin-bottom: 1.5rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+    </style>
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-tachometer-alt"></i> Панель Администратора</h1>
+            <a href="../index.html"><i class="fas fa-sign-out-alt"></i> Выход</a>
+        </div>
+    </header>
+
+    <nav>
+        <a href="dashboard.html" class="active">Главная</a>
+        <a href="courses.html">Курсы</a>
+        <a href="assignments.html">Задания</a>
+        <a href="groups.html">Группы</a>
+        <a href="users.html">Пользователи</a>
+        <a href="themes.html">Темы</a>
+        <a href="../index.html">Выход</a>
+    </nav>
+
+    <main>
+        <!-- Статистика -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <i class="fas fa-book"></i>
+                <div class="stat-number">5</div>
+                <div class="stat-label">Курсов</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-list-check"></i>
+                <div class="stat-number">23</div>
+                <div class="stat-label">Заданий</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="stat-number">112</div>
+                <div class="stat-label">Студентов</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-graduation-cap"></i>
+                <div class="stat-number">4</div>
+                <div class="stat-label">Групп</div>
+            </div>
+        </div>
+
+        <!-- Кнопки управления -->
+        <div style="display: flex; gap: 1rem; margin: 2rem 0; flex-wrap: wrap;">
+            <button class="btn btn-success add-button" onclick="addCourse()" style="background: #27ae60;">
+                <i class="fas fa-plus"></i> Добавить курс
+            </button>
+            <button class="btn btn-warning add-button" onclick="addAssignment()" style="background: #f39c12;">
+                <i class="fas fa-plus"></i> Добавить задание
+            </button>
+        </div>
+
+        <!-- Группы -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-users-class"></i> Управление группами
+            </div>
+            <button class="btn btn-primary add-button" onclick="openGroupModal()">
+                <i class="fas fa-plus"></i> Добавить группу
+            </button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Семестр</th>
+                        <th>Студентов</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="groupsTable">
+                    <tr>
+                        <td>Группа A</td>
+                        <td>Весна 2026</td>
+                        <td>28 студентов</td>
+                        <td><span class="status-badge status-active">Активна</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-primary btn-small">Редактировать</button>
+                                <button class="btn btn-danger btn-small">Удалить</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Группа B</td>
+                        <td>Весна 2026</td>
+                        <td>25 студентов</td>
+                        <td><span class="status-badge status-active">Активна</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-primary btn-small">Редактировать</button>
+                                <button class="btn btn-danger btn-small">Удалить</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Студенты -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-user-graduate"></i> Список студентов
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Email</th>
+                        <th>Группа</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTable">
+                    <tr>
+                        <td>Иван Петров</td>
+                        <td>ivan@example.com</td>
+                        <td>Группа A</td>
+                        <td><span class="status-badge status-active">Активен</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-primary btn-small">Просмотр</button>
+                                <button class="btn btn-warning btn-small">Пароль</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Оценки -->
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-chart-bar"></i> Оценки студентов
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Студент</th>
+                        <th>Курс</th>
+                        <th>Средняя оценка</th>
+                        <th>Прогресс</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Иван Петров</td>
+                        <td>Введение в программирование</td>
+                        <td><strong>85/100</strong></td>
+                        <td>
+                            <div style="background: #e0e0e0; height: 10px; border-radius: 5px; overflow: hidden;">
+                                <div style="background: #27ae60; height: 100%; width: 85%;"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-primary btn-small">Детали</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Мария Сидорова</td>
+                        <td>Базы данных</td>
+                        <td><strong>92/100</strong></td>
+                        <td>
+                            <div style="background: #e0e0e0; height: 10px; border-radius: 5px; overflow: hidden;">
+                                <div style="background: #27ae60; height: 100%; width: 92%;"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-primary btn-small">Детали</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Модальное окно для добавления группы -->
+    <div id="groupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Добавить новую группу</h2>
+                <button class="close" onclick="closeGroupModal()">&times;</button>
+            </div>
+            <form id="groupForm" onsubmit="addGroup(event)">
+                <div class="form-group">
+                    <label for="groupName">Название группы:</label>
+                    <input type="text" id="groupName" placeholder="Например: Группа A" required>
+                </div>
+                <div class="form-group">
+                    <label for="semester">Семестр:</label>
+                    <input type="text" id="semester" placeholder="Например: Весна 2026" required>
+                </div>
+                <div class="form-group">
+                    <label for="capacity">Максимум студентов:</label>
+                    <input type="number" id="capacity" min="1" placeholder="30" required>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                    <button type="button" class="btn" style="background: #e0e0e0; color: #333;" onclick="closeGroupModal()">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function loadStudentsFromDB() {
+            const tbody = document.getElementById('studentsTable');
+            const students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+            
+            // Удаляем строку-заполнитель если есть
+            const rows = tbody.querySelectorAll('tr');
+            if (rows.length === 1 && rows[0].querySelector('td:first-child')?.textContent === 'Иван Петров' && !localStorage.getItem('studentsDB')) {
+                // Оставляем демо-строку
+                return;
+            }
+            
+            if (students.length > 0) {
+                // Очищаем таблицу
+                tbody.innerHTML = '';
+                
+                // Добавляем студентов из БД
+                students.forEach(student => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${student.firstName} ${student.lastName}</td>
+                        <td>${student.email}</td>
+                        <td>Группа ${student.group}</td>
+                        <td><span class="status-badge status-${student.status === 'active' ? 'active' : 'inactive'}">
+                            ${student.status === 'active' ? 'Активен' : 'Неактивен'}</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-primary btn-small" onclick="viewStudent('${student.email}')">Просмотр</button>
+                                <button class="btn btn-danger btn-small" onclick="removeStudent('${student.email}')">Удалить</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            // Обновляем счетчик студентов
+            document.querySelectorAll('.stat-card')[2].querySelector('.stat-number').textContent = students.length;
+        }
+
+        function viewStudent(email) {
+            const students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+            const student = students.find(s => s.email === email);
+            if (student) {
+                alert(`Студент: ${student.firstName} ${student.lastName}\nEmail: ${student.email}\nГруппа: ${student.group}\nСтатус: ${student.status}`);
+            }
+        }
+
+        function removeStudent(email) {
+            if (confirm('Вы уверены, что хотите удалить этого студента?')) {
+                let students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+                students = students.filter(s => s.email !== email);
+                localStorage.setItem('studentsDB', JSON.stringify(students));
+                loadStudentsFromDB();
+                alert('Студент удален');
+            }
+        }
+
+        function openGroupModal() {
+            document.getElementById('groupModal').style.display = 'block';
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').style.display = 'none';
+            document.getElementById('groupForm').reset();
+        }
+
+        function addGroup(event) {
+            event.preventDefault();
+            const groupName = document.getElementById('groupName').value;
+            const semester = document.getElementById('semester').value;
+            const capacity = document.getElementById('capacity').value;
+
+            const tbody = document.getElementById('groupsTable');
+            const newRow = tbody.insertRow();
+            newRow.innerHTML = `
+                <td>${groupName}</td>
+                <td>${semester}</td>
+                <td>0 студентов</td>
+                <td><span class="status-badge status-active">Активна</span></td>
+                <td>
+                    <div class="table-actions">
+                        <button class="btn btn-primary btn-small">Редактировать</button>
+                        <button class="btn btn-danger btn-small">Удалить</button>
+                    </div>
+                </td>
+            `;
+
+            alert(`Группа "${groupName}" успешно добавлена!`);
+            closeGroupModal();
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('groupModal');
+            if (event.target == modal) {
+                closeGroupModal();
+            }
+        }
+        
+        // Инициализируем БД курсов и заданий при первом открытии
+        function initializeDatabase() {
+            if (!localStorage.getItem('courses')) {
+                const courses = [
+                    { id: 1, title: 'Введение в программирование', description: 'Основы Python' },
+                    { id: 2, title: 'Веб-разработка', description: 'HTML, CSS, JavaScript' },
+                    { id: 3, title: 'Базы данных', description: 'SQL и проектирование' },
+                    { id: 4, title: 'Алгоритмы', description: 'Структуры данных' },
+                    { id: 5, title: 'Мобильная разработка', description: 'React Native' }
+                ];
+                localStorage.setItem('courses', JSON.stringify(courses));
+            }
+            
+            if (!localStorage.getItem('assignments')) {
+                const assignments = [
+                    { id: 1, title: 'Практика 1', course: 1, deadline: '2026-03-20' },
+                    { id: 2, title: 'Практика 2', course: 1, deadline: '2026-03-25' },
+                    { id: 3, title: 'Проект 1', course: 2, deadline: '2026-03-30' },
+                    { id: 4, title: 'Проект 2', course: 2, deadline: '2026-04-05' },
+                    { id: 5, title: 'Тест 1', course: 3, deadline: '2026-03-22' },
+                    { id: 6, title: 'Тест 2', course: 3, deadline: '2026-03-29' },
+                    { id: 7, title: 'Лабораторная 1', course: 4, deadline: '2026-04-01' },
+                    { id: 8, title: 'Лабораторная 2', course: 4, deadline: '2026-04-08' },
+                    { id: 9, title: 'Задача 1', course: 5, deadline: '2026-03-28' },
+                    { id: 10, title: 'Задача 2', course: 5, deadline: '2026-04-04' },
+                    { id: 11, title: 'Задача 3', course: 5, deadline: '2026-04-11' },
+                    { id: 12, title: 'Задача 4', course: 1, deadline: '2026-04-02' },
+                    { id: 13, title: 'Задача 5', course: 2, deadline: '2026-04-09' },
+                    { id: 14, title: 'Задача 6', course: 3, deadline: '2026-04-16' },
+                    { id: 15, title: 'Задача 7', course: 4, deadline: '2026-04-23' },
+                    { id: 16, title: 'Задача 8', course: 5, deadline: '2026-04-30' },
+                    { id: 17, title: 'Контрольная 1', course: 1, deadline: '2026-04-03' },
+                    { id: 18, title: 'Контрольная 2', course: 2, deadline: '2026-04-10' },
+                    { id: 19, title: 'Контрольная 3', course: 3, deadline: '2026-04-17' },
+                    { id: 20, title: 'Контрольная 4', course: 4, deadline: '2026-04-24' },
+                    { id: 21, title: 'Экзамен подготовка', course: 5, deadline: '2026-05-01' },
+                    { id: 22, title: 'Финальный проект', course: 1, deadline: '2026-05-08' },
+                    { id: 23, title: 'Итоговая работа', course: 2, deadline: '2026-05-15' }
+                ];
+                localStorage.setItem('assignments', JSON.stringify(assignments));
+            }
+        }
+
+        // Обновляем статистику динамически
+        function updateStatistics() {
+            // Считаем курсы
+            const courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            // Считаем задания
+            const assignments = JSON.parse(localStorage.getItem('assignments') || '[]');
+            // Считаем студентов
+            const students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+            // Считаем группы
+            const groups = JSON.parse(localStorage.getItem('groups') || '[]');
+
+            // Обновляем карточки статистики
+            const statCards = document.querySelectorAll('.stat-card');
+            if (statCards.length >= 4) {
+                statCards[0].querySelector('.stat-number').textContent = courses.length;
+                statCards[1].querySelector('.stat-number').textContent = assignments.length;
+                statCards[2].querySelector('.stat-number').textContent = students.length;
+                statCards[3].querySelector('.stat-number').textContent = groups.length;
+            }
+        }
+
+        // Добавляем новый курс
+        function addCourse() {
+            const title = prompt('Введите название курса:');
+            if (!title) return;
+            
+            const description = prompt('Введите описание курса:');
+            if (!description) return;
+
+            let courses = JSON.parse(localStorage.getItem('courses') || '[]');
+            const newCourse = {
+                id: Math.max(...courses.map(c => c.id), 0) + 1,
+                title: title,
+                description: description
+            };
+            courses.push(newCourse);
+            localStorage.setItem('courses', JSON.stringify(courses));
+            
+            updateStatistics();
+            alert(`Курс "${title}" успешно добавлен!`);
+        }
+
+        // Добавляем новое задание
+        function addAssignment() {
+            const title = prompt('Введите название задания:');
+            if (!title) return;
+            
+            const courseId = prompt('Введите ID курса (1-5):');
+            if (!courseId || isNaN(courseId)) return;
+            
+            const deadline = prompt('Введите дедлайн (YYYY-MM-DD):');
+            if (!deadline) return;
+
+            let assignments = JSON.parse(localStorage.getItem('assignments') || '[]');
+            const newAssignment = {
+                id: Math.max(...assignments.map(a => a.id), 0) + 1,
+                title: title,
+                course: parseInt(courseId),
+                deadline: deadline
+            };
+            assignments.push(newAssignment);
+            localStorage.setItem('assignments', JSON.stringify(assignments));
+            
+            updateStatistics();
+            alert(`Задание "${title}" успешно добавлено!`);
+        }
+
+        // Синхронизируем оценки со студентами
+        function syncGradesWithStudents() {
+            const students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+            let grades = JSON.parse(localStorage.getItem('grades') || '[]');
+
+            // Очищаем старые оценки
+            grades = grades.filter(grade => students.some(s => s.email === grade.studentEmail));
+
+            // Добавляем оценки для новых студентов
+            students.forEach(student => {
+                const hasGrade = grades.some(g => g.studentEmail === student.email);
+                if (!hasGrade && Math.random() > 0.3) { // 70% у новых студентов есть оценки
+                    grades.push({
+                        id: Date.now() + Math.random(),
+                        studentEmail: student.email,
+                        studentName: `${student.firstName} ${student.lastName}`,
+                        course: 'Основной курс',
+                        score: Math.floor(Math.random() * 40) + 60, // 60-100
+                        date: new Date().toISOString().split('T')[0]
+                    });
+                }
+            });
+
+            localStorage.setItem('grades', JSON.stringify(grades));
+        }
+
+        // Загружаем студентов и обновляем статистику при открытии страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDatabase();
+            loadStudentsFromDB();
+            updateStatistics();
+            syncGradesWithStudents();
+            
+            // Добавляем кнопки для добавления курсов и заданий в интерфейс
+            const coursesLink = document.querySelector('nav a[href="courses.html"]');
+            if (coursesLink) {
+                const addCourseBtn = document.createElement('button');
+                addCourseBtn.className = 'btn btn-success add-button';
+                addCourseBtn.innerHTML = '<i class="fas fa-plus"></i> Добавить курс';
+                addCourseBtn.onclick = addCourse;
+                addCourseBtn.style.display = 'none'; // Скрываем в навигации
+            }
+        });
+    </script>
+    <script src="../js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление курсами - Админ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        nav {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            margin: 0 2rem;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: background 0.3s ease;
+        }
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        main {
+            padding: 3rem;
+        }
+        .course {
+            background: white;
+            margin: 1rem 0;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .course:hover {
+            transform: translateY(-5px);
+        }
+        .course h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        button {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-right: 1rem;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background: linear-gradient(45deg, #764ba2, #667eea);
+        }
+        .add-button {
+            display: block;
+            margin: 2rem auto;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        #courseForm {
+            display: flex;
+            flex-direction: column;
+        }
+        #courseForm label {
+            margin-top: 10px;
+        }
+        #courseForm input, #courseForm textarea {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        #courseForm button {
+            margin-top: 15px;
+            align-self: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Управление курсами</h1>
+    </header>
+    <nav>
+        <a href="../index.html">Главная</a>
+        <a href="themes.html">Темы</a>
+        <a href="assignments.html">Задания</a>
+    </nav>
+    <main>
+        <h2>Список курсов</h2>
+        <div id="coursesContainer"></div>
+        <button class="add-button" onclick="openModal()">Добавить новый курс</button>
+    </main>
+
+    <!-- Модальное окно -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Добавить новый курс</h2>
+            <form id="courseForm">
+                <label for="courseTitle">Название курса:</label>
+                <input type="text" id="courseTitle" required>
+                <label for="courseDesc">Описание:</label>
+                <textarea id="courseDesc" required></textarea>
+                <button type="submit">Добавить</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const coursesStorageKey = 'coursesDB';
+
+        function getCourses() {
+            const raw = localStorage.getItem(coursesStorageKey);
+            if (!raw) {
+                return [
+                    { id: 1, title: 'Введение в программирование', description: 'Основы программирования.' },
+                    { id: 2, title: 'Базы данных', description: 'Работа с базами данных.' }
+                ];
+            }
+            return JSON.parse(raw);
+        }
+
+        function saveCourses(courses) {
+            localStorage.setItem(coursesStorageKey, JSON.stringify(courses));
+        }
+
+        function renderCourses() {
+            const courses = getCourses();
+            const container = document.getElementById('coursesContainer');
+            container.innerHTML = '';
+
+            if (courses.length === 0) {
+                container.innerHTML = '<p style="color: white; text-align: center; margin-top: 1rem;">Курсы отсутствуют. Добавьте новый курс.</p>';
+                return;
+            }
+
+            courses.forEach(course => {
+                const courseDiv = document.createElement('div');
+                courseDiv.className = 'course';
+                courseDiv.innerHTML = `
+                    <h3>${course.title}</h3>
+                    <p>Описание: ${course.description}</p>
+                    <button onclick="editCourse(${course.id})">Редактировать</button>
+                    <button onclick="deleteCourse(${course.id})">Удалить</button>
+                `;
+                container.appendChild(courseDiv);
+            });
+        }
+
+        function openModal(course) {
+            document.getElementById('modal').style.display = 'block';
+            document.getElementById('courseTitle').value = course ? course.title : '';
+            document.getElementById('courseDesc').value = course ? course.description : '';
+            document.getElementById('courseForm').dataset.editId = course ? course.id : '';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('courseForm').reset();
+            delete document.getElementById('courseForm').dataset.editId;
+        }
+
+        function addOrUpdateCourse(e) {
+            e.preventDefault();
+            const title = document.getElementById('courseTitle').value.trim();
+            const description = document.getElementById('courseDesc').value.trim();
+            if (!title || !description) {
+                alert('Заполните название и описание курса.');
+                return;
+            }
+
+            const courses = getCourses();
+            const editId = Number(document.getElementById('courseForm').dataset.editId);
+
+            if (editId) {
+                const idx = courses.findIndex(c => c.id === editId);
+                if (idx >= 0) {
+                    courses[idx].title = title;
+                    courses[idx].description = description;
+                }
+                alert('Курс обновлен.');
+            } else {
+                const nextId = courses.length ? Math.max(...courses.map(c => c.id)) + 1 : 1;
+                courses.push({ id: nextId, title, description });
+                alert(`Курс "${title}" добавлен!`);
+            }
+
+            saveCourses(courses);
+            renderCourses();
+            closeModal();
+        }
+
+        function deleteCourse(id) {
+            if (!confirm('Вы уверены, что хотите удалить курс?')) return;
+            let courses = getCourses();
+            courses = courses.filter(c => c.id !== id);
+            saveCourses(courses);
+            renderCourses();
+            alert('Курс удален.');
+        }
+
+        function editCourse(id) {
+            const courses = getCourses();
+            const course = courses.find(c => c.id === id);
+            if (!course) return;
+            openModal(course);
+        }
+
+        document.getElementById('courseForm').addEventListener('submit', addOrUpdateCourse);
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('modal')) {
+                closeModal();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCourses);
+    </script>

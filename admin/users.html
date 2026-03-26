@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пользователи - Админ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-content h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        nav {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 1rem;
+            display: flex;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .content-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .section-title {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .tab {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-small {
+            padding: 0.3rem 0.7rem;
+            font-size: 0.75rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-student {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-admin {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-users"></i> Управление пользователями</h1>
+            <a href="dashboard.html" style="color: white; text-decoration: none;"><i class="fas fa-arrow-left"></i> На главную</a>
+        </div>
+    </header>
+
+    <nav>
+        <a href="dashboard.html">Главная</a>
+        <a href="courses.html">Курсы</a>
+        <a href="assignments.html">Задания</a>
+        <a href="groups.html">Группы</a>
+        <a href="users.html" class="active">Пользователи</a>
+        <a href="themes.html">Темы</a>
+        <a href="../index.html">Выход</a>
+    </nav>
+
+    <main>
+        <div class="content-section">
+            <div class="section-title">
+                <i class="fas fa-user-tie"></i> Все пользователи системы
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('students')">
+                    <i class="fas fa-user-graduate"></i> Студенты
+                </button>
+                <button class="tab" onclick="switchTab('admins')">
+                    <i class="fas fa-crown"></i> Администраторы
+                </button>
+            </div>
+
+            <!-- Таблица студентов -->
+            <div id="students" class="tab-content active">
+                <h3>Список студентов</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Группа</th>
+                            <th>Статус</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTable">
+                        <!-- Студенты будут добавляться здесь -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Таблица администраторов -->
+            <div id="admins" class="tab-content">
+                <h3>Список администраторов</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Имя</th>
+                            <th>Email</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminsTable">
+                        <!-- Администраторы будут добавляться здесь -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function ensureInitialData() {
+            if (!localStorage.getItem('admins')) {
+                localStorage.setItem('admins', JSON.stringify([
+                    { email: 'admin@example.com', name: 'Администратор' }
+                ]));
+            }
+            if (!localStorage.getItem('studentsDB')) {
+                localStorage.setItem('studentsDB', JSON.stringify([
+                    { firstName: 'Мария', lastName: 'Сидорова', email: 'maria.sidorova@mail.ru', group: 'A', registeredAt: new Date().toISOString(), status: 'active' },
+                    { firstName: 'Алексей', lastName: 'Козлов', email: 'alex.kozlov@mail.ru', group: 'B', registeredAt: new Date().toISOString(), status: 'active' }
+                ]));
+            }
+        }
+
+        function switchTab(tabName) {
+            // Скрываем все содержимое
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            // Показываем выбранную вкладку
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'students') {
+                loadStudents();
+            } else {
+                loadAdmins();
+            }
+        }
+
+        function loadStudents() {
+            const students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+            const tbody = document.getElementById('studentsTable');
+            
+            tbody.innerHTML = '';
+
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999; padding: 2rem;">Студентов не найдено</td></tr>';
+                return;
+            }
+
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                const regDate = new Date(student.registeredAt).toLocaleDateString('ru-RU');
+                row.innerHTML = `
+                    <td><strong>${student.firstName} ${student.lastName}</strong></td>
+                    <td>${student.email}</td>
+                    <td>Группа ${student.group}</td>
+                    <td><span class="status-badge status-student">${student.status === 'active' ? 'Активен' : 'Неактивен'}</span></td>
+                    <td>${regDate}</td>
+                    <td>
+                        <button class="btn btn-primary btn-small" onclick="viewStudent('${student.email}')">Просмотр</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteStudent('${student.email}')">Удалить</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadAdmins() {
+            const admins = JSON.parse(localStorage.getItem('admins') || '[]');
+            const tbody = document.getElementById('adminsTable');
+            
+            tbody.innerHTML = '';
+
+            if (admins.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #999; padding: 2rem;">Администраторов не найдено</td></tr>';
+                return;
+            }
+
+            admins.forEach((admin, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${admin.name || 'Администратор'}</strong></td>
+                    <td>${admin.email}</td>
+                    <td><span class="status-badge status-admin">Администратор</span></td>
+                    <td><span class="status-badge status-admin">Активен</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-small" onclick="viewAdmin(${index})">Просмотр</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteAdmin(${index})">Удалить</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function deleteAdmin(index) {
+            const admins = JSON.parse(localStorage.getItem('admins') || '[]');
+            if (admins.length <= 1) {
+                alert('Нельзя удалить последнего администратора.');
+                return;
+            }
+            if (!confirm('Вы уверены, что хотите удалить администратора?')) return;
+            admins.splice(index, 1);
+            localStorage.setItem('admins', JSON.stringify(admins));
+            loadAdmins();
+            alert('Администратор удален.');
+        }
+
+        function viewStudent(email) {
+            const students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+            const student = students.find(s => s.email === email);
+            if (student) {
+                alert(`Студент: ${student.firstName} ${student.lastName}\nEmail: ${student.email}\nГруппа: ${student.group}\nСтатус: ${student.status}\nДата регистрации: ${new Date(student.registeredAt).toLocaleDateString('ru-RU')}`);
+            }
+        }
+
+        function viewAdmin(index) {
+            const admins = JSON.parse(localStorage.getItem('admins') || '[]');
+            const admin = admins[index];
+            alert(`Email: ${admin.email}\nРоль: Администратор\nСтатус: Активен`);
+        }
+
+        function deleteStudent(email) {
+            if (confirm('Вы уверены, что хотите удалить этого студента?')) {
+                let students = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+                students = students.filter(s => s.email !== email);
+                localStorage.setItem('studentsDB', JSON.stringify(students));
+                loadStudents();
+                alert('Студент удален');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            ensureInitialData();
+            loadStudents();
+        });
+    </script>
+</body>
+</html>

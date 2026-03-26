@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление темами - Админ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        nav {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: background 0.3s ease;
+            border: 2px solid transparent;
+        }
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+        main {
+            padding: 3rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .page-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .page-title h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .add-button {
+            display: block;
+            margin: 0 auto 2rem;
+            padding: 0.75rem 2rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: bold;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .add-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        .themes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .theme {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .theme::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        .theme:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        .theme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .theme h3 {
+            color: #667eea;
+            margin: 0;
+            font-size: 1.3rem;
+            flex: 1;
+        }
+        .theme-number {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 1rem;
+        }
+        .theme-description {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .theme-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: #999;
+        }
+        .theme-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .theme-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+        .modal-header h2 {
+            color: #667eea;
+            margin: 0;
+        }
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            border: none;
+            background: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+        .close:hover {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .button-group button {
+            flex: 1;
+            padding: 0.75rem;
+            font-size: 1rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .empty-state p {
+            color: white;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-book"></i> Управление темами</h1>
+    </header>
+    <nav>
+        <a href="dashboard.html">Главная</a>
+        <a href="courses.html">Курсы</a>
+        <a href="themes.html" class="active">Темы</a>
+        <a href="#assignments">Задания</a>
+    </nav>
+    <main>
+        <div class="page-title">
+            <h2>Темы курса</h2>
+            <p>Нажмите на тему для просмотра или редактирования</p>
+        </div>
+        
+        <button class="add-button" onclick="openModal()">
+            <i class="fas fa-plus"></i> Добавить новую тему
+        </button>
+
+        <div class="themes-grid" id="themesGrid">
+            <!-- Темы будут добавляться сюда -->
+        </div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <p>Нет добавленных тем. Начните с создания первой темы!</p>
+        </div>
+    </main>
+
+    <!-- Модальное окно -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Добавить новую тему</h2>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="themeForm" onsubmit="saveTheme(event)">
+                <div class="form-group">
+                    <label for="themeTitle">Название темы:</label>
+                    <input type="text" id="themeTitle" placeholder="Например: Основы программирования" required>
+                </div>
+                <div class="form-group">
+                    <label for="themeDesc">Описание:</label>
+                    <textarea id="themeDesc" placeholder="Подробное описание темы..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="themeCourse">Курс:</label>
+                    <select id="themeCourse" required>
+                        <option value="">Выберите курс</option>
+                        <option value="1">Введение в программирование</option>
+                        <option value="2">Базы данных</option>
+                        <option value="3">Веб-разработка</option>
+                        <option value="4">Кибербезопасность</option>
+                    </select>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let themes = [];
+        let currentThemeIndex = -1;
+
+        function initTheme() {
+            // Массив тем
+            themes = [
+                {
+                    id: 1,
+                    title: 'Тема 1: Основы',
+                    description: 'Введение в тему и базовые концепции',
+                    course: 'Введение в программирование',
+                    assignments: 3
+                },
+                {
+                    id: 2,
+                    title: 'Тема 2: Продвинутые концепции',
+                    description: 'Глубокое изучение сложных вопросов',
+                    course: 'Введение в программирование',
+                    assignments: 5
+                },
+                {
+                    id: 3,
+                    title: 'Тема 3: Практическое применение',
+                    description: 'Применение знаний на практике через проекты',
+                    course: 'Веб-разработка',
+                    assignments: 4
+                }
+            ];
+            renderThemes();
+        }
+
+        function renderThemes() {
+            const grid = document.getElementById('themesGrid');
+            const empty = document.getElementById('emptyState');
+            grid.innerHTML = '';
+
+            if (themes.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+
+            themes.forEach((theme, index) => {
+                const themeCard = document.createElement('div');
+                themeCard.className = 'theme';
+                themeCard.innerHTML = `
+                    <div class="theme-header">
+                        <h3>${theme.title}</h3>
+                        <div class="theme-number">${index + 1}</div>
+                    </div>
+                    <p class="theme-description">${theme.description}</p>
+                    <div class="theme-meta">
+                        <span><i class="fas fa-book"></i> ${theme.course}</span>
+                        <span><i class="fas fa-tasks"></i> ${theme.assignments} заданий</span>
+                    </div>
+                    <div class="theme-buttons">
+                        <button class="btn btn-primary" onclick="editTheme(${index})">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </button>
+                        <button class="btn btn-secondary" onclick="viewAssignments(${index})">
+                            <i class="fas fa-eye"></i> Просмотр
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteTheme(${index})">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(themeCard);
+            });
+        }
+
+        function openModal() {
+            currentThemeIndex = -1;
+            document.getElementById('modalTitle').textContent = 'Добавить новую тему';
+            document.getElementById('themeForm').reset();
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function editTheme(index) {
+            currentThemeIndex = index;
+            const theme = themes[index];
+            document.getElementById('modalTitle').textContent = 'Редактировать тему';
+            document.getElementById('themeTitle').value = theme.title;
+            document.getElementById('themeDesc').value = theme.description;
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function saveTheme(event) {
+            event.preventDefault();
+            const title = document.getElementById('themeTitle').value;
+            const desc = document.getElementById('themeDesc').value;
+            const course = document.getElementById('themeCourse').value;
+
+            if (currentThemeIndex === -1) {
+                themes.push({
+                    id: themes.length + 1,
+                    title: title,
+                    description: desc,
+                    course: course,
+                    assignments: 0
+                });
+                alert(`Тема "${title}" успешно добавлена!`);
+            } else {
+                themes[currentThemeIndex].title = title;
+                themes[currentThemeIndex].description = desc;
+                alert(`Тема "${title}" успешно обновлена!`);
+            }
+
+            closeModal();
+            renderThemes();
+        }
+
+        function deleteTheme(index) {
+            if (confirm('Вы уверены, что хотите удалить эту тему?')) {
+                themes.splice(index, 1);
+                renderThemes();
+                alert('Тема успешно удалена!');
+            }
+        }
+
+        function viewAssignments(index) {
+            const theme = themes[index];
+            alert(`Задания для темы "${theme.title}": ${theme.assignments} заданий`);
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('modal')) {
+                closeModal();
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initTheme);
+    </script>
+</body>
+</html>

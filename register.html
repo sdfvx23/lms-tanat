@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .register-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .register-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .register-header h1 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        .register-header p {
+            color: #666;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .password-input {
+            position: relative;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 40px;
+            cursor: pointer;
+            color: #667eea;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1rem;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .checkbox-group input {
+            width: auto;
+        }
+        .error {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h1><i class="fas fa-user-plus"></i> Регистрация</h1>
+            <p>Создайте свой аккаунт в системе обучения</p>
+        </div>
+        
+        <div class="success" id="successMsg">
+            Регистрация успешна! Перенаправляем на вход...
+        </div>
+
+        <form id="registerForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">Имя:</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                    <span class="error" id="firstNameError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Фамилия:</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                    <span class="error" id="lastNameError"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <span class="error" id="emailError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="group">Группа:</label>
+                <select id="group" name="group" required>
+                    <option value="">Выберите группу</option>
+                    <option value="A">Группа A</option>
+                    <option value="B">Группа B</option>
+                    <option value="C">Группа C</option>
+                    <option value="D">Группа D</option>
+                </select>
+            </div>
+
+            <div class="form-group password-input">
+                <label for="password">Пароль:</label>
+                <input type="password" id="password" name="password" required>
+                <span class="toggle-password" onclick="togglePassword()">
+                    <i class="fas fa-eye"></i>
+                </span>
+                <span class="error" id="passwordError"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Подтвердите пароль:</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+                <span class="error" id="confirmPasswordError"></span>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="agree" name="agree" required>
+                    <label for="agree" style="margin: 0;">Я согласен с условиями использования</label>
+                </div>
+            </div>
+
+            <button type="submit">Создать аккаунт</button>
+        </form>
+
+        <div class="login-link">
+            Уже есть аккаунт? <a href="login_student.html">Войти</a>
+        </div>
+
+        <div class="back-link">
+            <a href="index.html">← Вернуться на главную</a>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const icon = document.querySelector('.toggle-password i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+        }
+
+        function showError(fieldId, message) {
+            document.getElementById(fieldId + 'Error').textContent = message;
+            document.getElementById(fieldId + 'Error').style.display = 'block';
+        }
+
+        function validateForm() {
+            clearErrors();
+            let isValid = true;
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (firstName.length < 2) {
+                showError('firstName', 'Имя должно содержать минимум 2 символа');
+                isValid = false;
+            }
+
+            if (lastName.length < 2) {
+                showError('lastName', 'Фамилия должна содержать минимум 2 символа');
+                isValid = false;
+            }
+
+            if (password.length < 6) {
+                showError('password', 'Пароль должен содержать минимум 6 символов');
+                isValid = false;
+            }
+
+            if (password !== confirmPassword) {
+                showError('confirmPassword', 'Пароли не совпадают');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const email = document.getElementById('email').value;
+            const group = document.getElementById('group').value;
+            const password = document.getElementById('password').value;
+
+            // Получаем/создаем БД студентов в localStorage
+            let studentsDB = JSON.parse(localStorage.getItem('studentsDB') || '[]');
+            let users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            // Проверяем, не существует ли уже такой студент
+            if (users.some(u => u.email === email)) {
+                showError('email', 'Этот email уже зарегистрирован');
+                return;
+            }
+
+            // Создаем новый аккаунт студента
+            const newStudent = {
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                group: group,
+                password: password,
+                registeredAt: new Date().toISOString(),
+                id: Date.now()
+            };
+
+            // Добавляем в оба хранилища для обратной совместимости
+            users.push(newStudent);
+            localStorage.setItem('users', JSON.stringify(users));
+
+            // Добавляем в БД студентов для админки
+            const studentDBEntry = {
+                id: newStudent.id,
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                group: group,
+                registeredAt: newStudent.registeredAt,
+                status: 'active'
+            };
+            
+            studentsDB.push(studentDBEntry);
+            localStorage.setItem('studentsDB', JSON.stringify(studentsDB));
+
+            // Сохраняем текущего пользователя
+            localStorage.setItem('currentUser', JSON.stringify(newStudent));
+
+            document.getElementById('successMsg').style.display = 'block';
+            setTimeout(() => {
+                window.location.href = 'login_student.html';
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

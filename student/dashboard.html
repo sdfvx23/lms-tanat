@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель Студента - LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        header {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-content h1 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .user-info span {
+            font-size: 0.95rem;
+        }
+        nav {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 1rem;
+            display: flex;
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card i {
+            font-size: 1.5rem;
+        }
+        .course-item, .assignment-item, .grade-item {
+            margin: 1rem 0;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .course-item:hover, .assignment-item:hover, .grade-item:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+        .course-item strong, .assignment-item strong {
+            display: block;
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+        .course-item .meta, .assignment-item .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        .status {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .status.active {
+            background: #27ae60;
+        }
+        .status.pending {
+            background: #f39c12;
+        }
+        .status.completed {
+            background: #3498db;
+        }
+        .status.overdue {
+            background: #e74c3c;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-top: 0.5rem;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            color: #667eea;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:hover {
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 1rem;
+        }
+        .modal-header h2 {
+            color: #667eea;
+            margin: 0;
+        }
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            border: none;
+            background: none;
+            padding: 0;
+        }
+        .close:hover {
+            color: #333;
+        }
+        .modal-body {
+            color: #666;
+            line-height: 1.6;
+        }
+        .modal-body h3 {
+            color: #667eea;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .modal-footer {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .modal-footer button {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .modal-footer .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .modal-footer .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-graduation-cap"></i> Мой кабинет студента</h1>
+            <div class="user-info">
+                <span id="userName">Иван Петров</span>
+                <a href="../index.html" style="color: white; text-decoration: none;"><i class="fas fa-sign-out-alt"></i></a>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <a href="dashboard.html" class="active">Главная</a>
+        <a href="courses.html">Мои курсы</a>
+        <a href="assignments.html">Задания</a>
+        <a href="grades.html">Оценки</a>
+    </nav>
+
+    <main>
+        <div class="dashboard-grid">
+            <!-- Мои курсы -->
+            <div class="card">
+                <h3><i class="fas fa-book"></i> Мои курсы</h3>
+                <div class="course-item" onclick="showCourseDetails('course1')">
+                    <strong>Введение в программирование</strong>
+                    <div class="meta">
+                        <span>Группа: A</span>
+                        <span class="status active">Активен</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 65%;"></div>
+                    </div>
+                    <small>Прогресс: 65%</small>
+                </div>
+                <div class="course-item" onclick="showCourseDetails('course2')">
+                    <strong>Базы данных</strong>
+                    <div class="meta">
+                        <span>Группа: B</span>
+                        <span class="status completed">Завершен</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <small>Прогресс: 100%</small>
+                </div>
+            </div>
+
+            <!-- Текущие задания -->
+            <div class="card">
+                <h3><i class="fas fa-tasks"></i> Текущие задания</h3>
+                <div class="assignment-item" onclick="showAssignmentDetails('assign1')">
+                    <strong>Тест по основам программирования</strong>
+                    <div class="meta">
+                        <span>Дедлайн: 2026-03-20</span>
+                        <span class="status pending">Не начато</span>
+                    </div>
+                </div>
+                <div class="assignment-item" onclick="showAssignmentDetails('assign2')">
+                    <strong>Лабораторная работа №1</strong>
+                    <div class="meta">
+                        <span>Дедлайн: 2026-03-25</span>
+                        <span class="status overdue">Просрочено</span>
+                    </div>
+                </div>
+                <div class="assignment-item" onclick="showAssignmentDetails('assign3')">
+                    <strong>Практическое задание: Функции</strong>
+                    <div class="meta">
+                        <span>Дедлайн: 2026-04-01</span>
+                        <span class="status pending">В процессе</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Мои оценки -->
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> Мои оценки</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Задание</th>
+                            <th>Оценка</th>
+                            <th>Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr onclick="showGradeDetails('grade1')">
+                            <td><i class="fas fa-certificate"></i> Тест 1</td>
+                            <td><strong>85/100</strong></td>
+                            <td>2026-03-10</td>
+                        </tr>
+                        <tr onclick="showGradeDetails('grade2')">
+                            <td><i class="fas fa-code"></i> Лаб. работа 1</td>
+                            <td><strong>92/100</strong></td>
+                            <td>2026-03-12</td>
+                        </tr>
+                        <tr onclick="showGradeDetails('grade3')">
+                            <td><i class="fas fa-pencil-alt"></i> Тест 2</td>
+                            <td><strong>78/100</strong></td>
+                            <td>2026-03-15</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Темы курса (дополнительно) -->
+        <div class="card">
+            <h3><i class="fas fa-layer-group"></i> Изученные темы</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                <div class="assignment-item" onclick="showThemeDetails('theme1')" style="margin: 0;">
+                    <strong>Тема 1: Основы программирования</strong>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                    <small>Завершено: 3/3 заданий</small>
+                </div>
+                <div class="assignment-item" onclick="showThemeDetails('theme2')" style="margin: 0;">
+                    <strong>Тема 2: Переменные и типы данных</strong>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%;"></div>
+                    </div>
+                    <small>Завершено: 3/4 заданий</small>
+                </div>
+                <div class="assignment-item" onclick="showThemeDetails('theme3')" style="margin: 0;">
+                    <strong>Тема 3: Функции и процедуры</strong>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%;"></div>
+                    </div>
+                    <small>Завершено: 2/5 заданий</small>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно для курса -->
+    <div id="courseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Детали курса</h2>
+                <button class="close" onclick="closeCourseModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="courseDetails"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeCourseModal()">Закрыть</button>
+                <button class="btn-primary">Перейти в курс</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для задания -->
+    <div id="assignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Детали задания</h2>
+                <button class="close" onclick="closeAssignmentModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="assignmentDetails"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAssignmentModal()">Закрыть</button>
+                <button class="btn-primary" id="submitBtn">Начать выполнение</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для оценки -->
+    <div id="gradeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Детали оценки</h2>
+                <button class="close" onclick="closeGradeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="gradeDetails"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeGradeModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Загрузка данных пользователя
+        function loadUserData() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                document.getElementById('userName').textContent = 
+                    `${currentUser.firstName} ${currentUser.lastName} (Группа ${currentUser.group})`;
+            }
+        }
+
+        // Модальное окно для курса
+        function showCourseDetails(courseId) {
+            const courseData = {
+                course1: {
+                    title: 'Введение в программирование',
+                    instructor: 'Доц. Иван Петров',
+                    group: 'A',
+                    description: 'Курс охватывает основные концепции программирования, включая переменные, функции, циклы и условные операторы.',
+                    lessons: 15,
+                    completed: 10
+                },
+                course2: {
+                    title: 'Базы данных',
+                    instructor: 'Проф. Мария Сидорова',
+                    group: 'B',
+                    description: 'Изучение проектирования и управления базами данных, SQL и реляционных моделей.',
+                    lessons: 20,
+                    completed: 20
+                }
+            };
+
+            const data = courseData[courseId] || {};
+            document.getElementById('courseDetails').innerHTML = `
+                <h3>${data.title}</h3>
+                <p><strong>Преподаватель:</strong> ${data.instructor}</p>
+                <p><strong>Группа:</strong> ${data.group}</p>
+                <p><strong>Описание:</strong> ${data.description}</p>
+                <p><strong>Уроков:</strong> ${data.completed}/${data.lessons}</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${(data.completed/data.lessons)*100}%;"></div>
+                </div>
+            `;
+            document.getElementById('courseModal').style.display = 'block';
+        }
+
+        function closeCourseModal() {
+            document.getElementById('courseModal').style.display = 'none';
+        }
+
+        // Модальное окно для задания
+        function showAssignmentDetails(assignId) {
+            const assignData = {
+                assign1: {
+                    title: 'Тест по основам программирования',
+                    course: 'Введение в программирование',
+                    deadline: '2026-03-20',
+                    description: 'Тест на проверку знаний основных понятий программирования.',
+                    maxScore: 100,
+                    status: 'Не начато',
+                    questions: 20
+                },
+                assign2: {
+                    title: 'Лабораторная работа №1',
+                    course: 'Введение в программирование',
+                    deadline: '2026-03-25 (просрочено)',
+                    description: 'Написание программы для решения практической задачи.',
+                    maxScore: 50,
+                    status: 'Просрочено',
+                    questions: '1 файл'
+                },
+                assign3: {
+                    title: 'Практическое задание: Функции',
+                    course: 'Введение в программирование',
+                    deadline: '2026-04-01',
+                    description: 'Создание набора функций для обработки данных.',
+                    maxScore: 75,
+                    status: 'В процессе',
+                    questions: '5 подзаданий'
+                }
+            };
+
+            const data = assignData[assignId] || {};
+            document.getElementById('assignmentDetails').innerHTML = `
+                <h3>${data.title}</h3>
+                <p><strong>Курс:</strong> ${data.course}</p>
+                <p><strong>Дедлайн:</strong> ${data.deadline}</p>
+                <p><strong>Статус:</strong> <span class="status">${data.status}</span></p>
+                <p><strong>Описание:</strong> ${data.description}</p>
+                <p><strong>Максимум баллов:</strong> ${data.maxScore}</p>
+                <p><strong>Количество:</strong> ${data.questions}</p>
+            `;
+            document.getElementById('assignmentModal').style.display = 'block';
+        }
+
+        function closeAssignmentModal() {
+            document.getElementById('assignmentModal').style.display = 'none';
+        }
+
+        // Модальное окно для оценки
+        function showGradeDetails(gradeId) {
+            const gradeData = {
+                grade1: {
+                    assignment: 'Тест 1: Основы',
+                    score: '85/100',
+                    feedback: 'Хорошая работа! Проверьте вопросы 5 и 12.',
+                    date: '2026-03-10',
+                    instructor: 'Иван Петров'
+                },
+                grade2: {
+                    assignment: 'Лабораторная работа 1',
+                    score: '92/100',
+                    feedback: 'Отличное выполнение! Код хорошо структурирован.',
+                    date: '2026-03-12',
+                    instructor: 'Иван Петров'
+                },
+                grade3: {
+                    assignment: 'Тест 2: Функции',
+                    score: '78/100',
+                    feedback: 'Необходимо повторить материал о замыканиях.',
+                    date: '2026-03-15',
+                    instructor: 'Иван Петров'
+                }
+            };
+
+            const data = gradeData[gradeId] || {};
+            document.getElementById('gradeDetails').innerHTML = `
+                <h3>${data.assignment}</h3>
+                <p><strong>Оценка:</strong> <span style="color: #667eea; font-size: 1.2rem;">${data.score}</span></p>
+                <p><strong>Дата:</strong> ${data.date}</p>
+                <p><strong>Преподаватель:</strong> ${data.instructor}</p>
+                <h3 style="margin-top: 1.5rem;">Комментарий:</h3>
+                <p>${data.feedback}</p>
+            `;
+            document.getElementById('gradeModal').style.display = 'block';
+        }
+
+        function closeGradeModal() {
+            document.getElementById('gradeModal').style.display = 'none';
+        }
+
+        // Модальное окно для темы
+        function showThemeDetails(themeId) {
+            const themeData = {
+                theme1: {
+                    title: 'Тема 1: Основы программирования',
+                    lessons: 3,
+                    assignments: 3,
+                    description: 'Введение в программирование, основные концепции и парадигмы.'
+                },
+                theme2: {
+                    title: 'Тема 2: Переменные и типы данных',
+                    lessons: 4,
+                    assignments: 4,
+                    description: 'Изучение переменных, типов данных и операций с ними.'
+                },
+                theme3: {
+                    title: 'Тема 3: Функции и процедуры',
+                    lessons: 5,
+                    assignments: 5,
+                    description: 'Создание и использование функций, область видимости переменных.'
+                }
+            };
+
+            const data = themeData[themeId] || {};
+            alert(`${data.title}\n\n${data.description}\n\nУроков: ${data.lessons}\nЗаданий: ${data.assignments}`);
+        }
+
+        // Загрузка при открытии страницы
+        document.addEventListener('DOMContentLoaded', loadUserData);
+
+        // Закрытие модалей при клике вне их
+        window.onclick = function(event) {
+            const courseModal = document.getElementById('courseModal');
+            const assignmentModal = document.getElementById('assignmentModal');
+            const gradeModal = document.getElementById('gradeModal');
+            
+            if (event.target == courseModal) closeCourseModal();
+            if (event.target == assignmentModal) closeAssignmentModal();
+            if (event.target == gradeModal) closeGradeModal();
+        }
+    </script>
+</body>
+</html>

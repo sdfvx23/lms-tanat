@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задания - Студент</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        nav {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            margin: 0 2rem;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            transition: background 0.3s ease;
+        }
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        main {
+            padding: 3rem;
+        }
+        .assignment {
+            background: white;
+            margin: 1rem 0;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .assignment:hover {
+            transform: translateY(-5px);
+        }
+        .assignment h3 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        .status {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .active {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+        .completed {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+        .overdue {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+        button {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-right: 1rem;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background: linear-gradient(45deg, #764ba2, #667eea);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Задания</h1>
+    </header>
+    <nav>
+        <a href="../index.html">Главная</a>
+        <a href="courses.html">Курсы</a>
+        <a href="themes.html">Темы</a>
+    </nav>
+    <main>
+        <h2>Список заданий</h2>
+        <div class="assignment">
+            <h3>Задание 1: Тест по основам</h3>
+            <p>Тип: Тест</p>
+            <p>Дедлайн: 2026-03-20</p>
+            <p>Макс. балл: 100</p>
+            <p>Статус: <span class="status active">Не начато</span></p>
+            <button onclick="startTest()">Начать</button>
+        </div>
+        <div class="assignment">
+            <h3>Задание 2: Лабораторная работа</h3>
+            <p>Тип: Документ</p>
+            <p>Дедлайн: 2026-03-25</p>
+            <p>Макс. балл: 100</p>
+            <p>Статус: <span class="status completed">Выполнено</span></p>
+            <button onclick="viewSubmission()">Просмотреть</button>
+        </div>
+    </main>
+
+    <script>
+        function startTest() {
+            alert('Тест начат! В реальном приложении здесь был бы переход к вопросам.');
+        }
+
+        function viewSubmission() {
+            alert('Просмотр отправки. В реальном приложении здесь была бы ссылка на файл.');
+        }
+    </script>
